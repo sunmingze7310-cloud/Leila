@@ -1,0 +1,32 @@
+name: Build Leila (Windows)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+      - name: Build
+        run: |
+          if (Test-Path package.json) {
+            npm install
+            npm run tauri build
+          } else {
+            cargo install tauri-cli
+            cargo tauri build
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leila-zh-cn
+          path: |
+            src-tauri/target/release/leila.exe
+            src-tauri/target/release/bundle/**
