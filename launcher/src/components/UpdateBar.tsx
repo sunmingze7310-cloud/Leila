@@ -34,20 +34,20 @@ export function UpdateBar({ progress, busy }: { progress: Progress | null; busy:
         <motion.div className="update-bar" initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
           <span className="update-dot" />
           <div className="update-text">
-            <strong>Leila {update.version} is available</strong>
-            <span>{error || (installing ? (pct != null ? `Downloading ${pct}%` : "Downloading") : firstLine || "A new version is ready to install.")}</span>
+            <strong>发现新版本 Leila {update.version}</strong>
+            <span>{error || (installing ? (pct != null ? `正在下载 ${pct}%` : "正在下载") : firstLine || "新版本已准备好安装。")}</span>
           </div>
           {installing && pct != null && (
             <div className="update-track">
               <i style={{ width: `${pct}%` }} />
             </div>
           )}
-          <button className="update-go" disabled={installing || busy} title={busy ? "Close the game first" : undefined} onClick={() => void install()}>
+          <button className="update-go" disabled={installing || busy} title={busy ? "请先关闭游戏" : undefined} onClick={() => void install()}>
             {installing ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
-            {installing ? "Updating" : "Update"}
+            {installing ? "更新中" : "立即更新"}
           </button>
           {!installing && (
-            <button className="update-close" aria-label="Later" onClick={() => setHidden(true)}>
+            <button className="update-close" aria-label="稍后再说" onClick={() => setHidden(true)}>
               <X size={14} />
             </button>
           )}

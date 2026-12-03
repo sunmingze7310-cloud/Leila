@@ -12,13 +12,13 @@ export function TitleBar() {
         LEILA
       </span>
       <div className="flex items-center gap-0.5">
-        <WinButton onClick={() => win.minimize()} label="Minimize">
+        <WinButton onClick={() => win.minimize()} label="最小化">
           <Minus size={14} />
         </WinButton>
-        <WinButton onClick={() => win.toggleMaximize()} label="Maximize">
+        <WinButton onClick={() => win.toggleMaximize()} label="最大化">
           <Square size={11} />
         </WinButton>
-        <WinButton onClick={() => win.close()} label="Close" danger>
+        <WinButton onClick={() => win.close()} label="关闭" danger>
           <X size={14} />
         </WinButton>
       </div>

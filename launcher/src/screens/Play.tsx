@@ -7,7 +7,8 @@ import { Progress, Status, View } from "../lib/api";
 
 const heroArt = Object.values(import.meta.glob<string>("../assets/local/hero.*", { eager: true, query: "?url", import: "default" }))[0];
 
-const UPSCALER: Record<string, string> = { off: "Native", dlaa: "DLAA", quality: "DLSS Quality", balanced: "DLSS Balanced", performance: "DLSS Performance" };
+const UPSCALER: Record<string, string> = { off: "原生分辨率", dlaa: "DLAA", quality: "DLSS 质量", balanced: "DLSS 平衡", performance: "DLSS 性能" };
+const PRESET: Record<string, string> = { low: "低", medium: "中", high: "高", ultra: "极高", custom: "自定义" };
 
 const rise = (delay: number) => ({ initial: { opacity: 0, y: 20 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, delay, type: "spring" as const } });
 
@@ -35,10 +36,10 @@ export function Play({
   const running = status.state === "running";
   const preparing = status.state === "preparing";
   const pct = progress && progress.total > 0 ? Math.min(100, (progress.current / progress.total) * 100) : null;
-  const preset = o.preset === "custom" ? "Custom" : o.preset.charAt(0).toUpperCase() + o.preset.slice(1);
+  const preset = PRESET[o.preset] ?? (o.preset === "custom" ? "自定义" : o.preset.charAt(0).toUpperCase() + o.preset.slice(1));
 
   const hint = !view.engineBundled
-    ? "This copy of Leila was built without the engine."
+    ? "此版本的 Leila 编译时未包含引擎组件。"
     : running
       ? status.message
       : preparing
@@ -46,12 +47,12 @@ export function Play({
         : status.state === "error"
           ? status.message
           : !hasBuild
-            ? "Add your build in the Library first."
+            ? "请先在“游戏库”中添加游戏文件。"
             : view.config.preloaded == null
-              ? "The first launch builds shaders. This takes a while."
-              : "Ready";
+              ? "首次启动需要编译着色器，这可能需要一段时间。"
+              : "已就绪";
 
-  const label = running ? "Running" : preparing ? (pct != null ? `${pct.toFixed(0)}%` : progress?.label ?? "Getting ready") : hasBuild ? "Launch" : "Add build";
+  const label = running ? "运行中" : preparing ? (pct != null ? `${pct.toFixed(0)}%` : progress?.label ?? "准备中") : hasBuild ? "启动游戏" : "添加游戏";
 
   return (
     <div className="page home-page">
@@ -63,14 +64,14 @@ export function Play({
             <div className="home-brand-line">
               <img src={logo} alt="" />
               <span>
-                Welcome to <b>Leila</b>
+                欢迎使用 <b>Leila</b>
               </span>
             </div>
-            <h1 className="home-banner-title">{running ? "Playing" : preparing ? progress?.label ?? "Getting ready" : hasBuild ? "Ready to play" : "Add your build"}</h1>
+            <h1 className="home-banner-title">{running ? "正在游玩" : preparing ? progress?.label ?? "准备中" : hasBuild ? "已准备好游玩" : "请添加游戏文件"}</h1>
             {(running || preparing) && (
               <div className="home-banner-actions">
                 <button className="home-stop" onClick={onStop}>
-                  <Square size={12} fill="currentColor" /> {preparing ? "Cancel" : "Stop"}
+                  <Square size={12} fill="currentColor" /> {preparing ? "取消" : "停止"}
                 </button>
               </div>
             )}
@@ -90,9 +91,9 @@ export function Play({
       </motion.div>
 
       <motion.div className="home-strip" {...rise(0.2)}>
-        <Stat icon={<Gamepad2 size={16} />} value={hasBuild ? "Added" : "Not added"} label="Your build" sub={hasBuild ? "Change it in the Library" : "Add it in the Library"} tone={hasBuild ? "good" : "warn"} onClick={onLibrary} />
-        <Stat icon={<Gauge size={16} />} value={preset} label="Graphics" sub={`${o.console === "series-x" ? "Series X" : "Series S"} / ${UPSCALER[o.dlss] ?? o.dlss}`} onClick={onSettings} />
-        <Stat icon={<ListChecks size={16} />} value="Check" label="Prerequisites" sub="Drivers, runtime, memory and space" onClick={onPrerequisites} />
+        <Stat icon={<Gamepad2 size={16} />} value={hasBuild ? "已添加" : "未添加"} label="游戏文件" sub={hasBuild ? "前往游戏库更改" : "前往游戏库添加"} tone={hasBuild ? "good" : "warn"} onClick={onLibrary} />
+        <Stat icon={<Gauge size={16} />} value={preset} label="画面设置" sub={`${o.console === "series-x" ? "Series X" : "Series S"} / ${UPSCALER[o.dlss] ?? o.dlss}`} onClick={onSettings} />
+        <Stat icon={<ListChecks size={16} />} value="检测" label="运行环境" sub="驱动、运行库、内存与磁盘空间" onClick={onPrerequisites} />
       </motion.div>
     </div>
   );
