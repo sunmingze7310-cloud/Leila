@@ -19,10 +19,6 @@ jobs:
         with:
           workspaces: './launcher/src-tauri -> target'
 
-      - name: Build Engine
-        shell: pwsh
-        run: ./engine/build.ps1
-
       - name: Build Launcher
         working-directory: launcher
         run: |
