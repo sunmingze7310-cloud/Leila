@@ -18,7 +18,7 @@ export default function App() {
   const [view, setView] = useState<View | null>(null);
   const [report, setReport] = useState<Report | null>(null);
   const [screen, setScreen] = useState<Screen>("play");
-  const [status, setStatus] = useState<Status>({ state: "idle", message: "Ready" });
+  const [status, setStatus] = useState<Status>({ state: "idle", message: "已就绪" });
   const [focused, setFocused] = useState(() => document.hasFocus());
   useEffect(() => {
     const on = () => setFocused(true);
@@ -78,24 +78,24 @@ export default function App() {
 
   const pickBuild = async () => {
     setBuildError("");
-    const dir = await open({ directory: true, title: "Choose the folder with the game files and the exe" });
+    const dir = await open({ directory: true, title: "请选择包含游戏文件和 exe 主程序的文件夹" });
     if (typeof dir !== "string") return;
     try {
       setView(await api.setGameDir(dir));
       setAddBuild(false);
-      setNotice("Build added. You're ready to launch.");
+      setNotice("游戏文件已添加，现在可以启动了。");
     } catch (e) {
       setBuildError(String(e));
     }
   };
 
   const pickDirectory = async () => {
-    const dir = await open({ directory: true, title: "Where should Leila keep the engine, shaders and game data?" });
+    const dir = await open({ directory: true, title: "选择 Leila 存放引擎、着色器和游戏数据的目录" });
     if (typeof dir !== "string") return;
     try {
       const v = await api.setInstallDir(dir);
       setView(v);
-      setNotice(`Leila now installs to ${v.config.installDir}`);
+      setNotice(`Leila 安装目录已更改为 ${v.config.installDir}`);
     } catch (e) {
       setNotice(String(e));
     }
@@ -124,8 +124,8 @@ export default function App() {
   };
 
   const startLaunch = async () => {
-    setStatus({ state: "preparing", message: "Getting ready" });
-    setProgress({ stage: "start", label: "Getting ready", detail: "", current: 0, total: 0 });
+    setStatus({ state: "preparing", message: "准备中" });
+    setProgress({ stage: "start", label: "准备中", detail: "", current: 0, total: 0 });
     try {
       await api.launch();
     } catch (e) {
@@ -134,8 +134,8 @@ export default function App() {
   };
 
   const startBuild = async () => {
-    setStatus({ state: "preparing", message: "Building shaders" });
-    setProgress({ stage: "start", label: "Building shaders", detail: "", current: 0, total: 0 });
+    setStatus({ state: "preparing", message: "正在编译着色器" });
+    setProgress({ stage: "start", label: "正在编译着色器", detail: "", current: 0, total: 0 });
     try {
       await api.buildShaders();
     } catch (e) {
@@ -153,7 +153,7 @@ export default function App() {
 
   const applyRecommended = async () => {
     changeOptions(await api.recommended());
-    setNotice("Suggested settings applied");
+    setNotice("已应用推荐设置");
   };
 
   return (
@@ -204,7 +204,7 @@ export default function App() {
                       onChange={changeOptions}
                       onPreset={(n) => void applyPreset(n)}
                       onRecommended={() => void applyRecommended()}
-                      onPreloadAgain={() => void api.preloadAgain().then(setView).then(() => setNotice("Shaders will be preloaded on the next launch"))}
+                      onPreloadAgain={() => void api.preloadAgain().then(setView).then(() => setNotice("将在下次启动时重新预加载着色器"))}
                       onOpen={(w) => void api.openFolder(w).catch((e) => setNotice(String(e)))}
                       onCredits={() => setCredits(true)}
                     />
@@ -215,14 +215,14 @@ export default function App() {
         </div>
 
         {addBuild && (
-          <Dialog title="Add your build" onClose={() => setAddBuild(false)}>
+          <Dialog title="添加游戏文件" onClose={() => setAddBuild(false)}>
             <div className="dialog-body">
-              <p>Pick the folder with game_scarlett_master.exe.</p>
-              <div className="folder-guide">{"Your game folder /   <- select this folder\n  game_scarlett_master.exe\n  the rest of the game's files"}</div>
-              <p className="muted">Leila does not include the game. Use your own copy.</p>
+              <p>请选择包含 game_scarlett_master.exe 的文件夹。</p>
+              <div className="folder-guide">{"你的游戏文件夹 /   <- 选择这个文件夹\n  game_scarlett_master.exe\n  其余游戏文件"}</div>
+              <p className="muted">Leila 不包含游戏本体，请使用你自己的游戏文件。</p>
               {buildError && <p className="inline-notice error">{buildError}</p>}
               <button className="primary-button" onClick={() => void pickBuild()}>
-                <FolderSearch size={15} /> Choose folder
+                <FolderSearch size={15} /> 选择文件夹
               </button>
             </div>
           </Dialog>
@@ -239,24 +239,21 @@ export default function App() {
         )}
         {credits && <Credits onClose={() => setCredits(false)} />}
         {starterAsk && (
-          <Dialog title="Build pipelines ahead?" onClose={() => setStarterAsk(null)}>
+          <Dialog title="是否提前编译渲染管线？" onClose={() => setStarterAsk(null)}>
             <div className="dialog-body">
               <p>
-                Without this, your first game session builds what the game needs as you play: stutters, missing objects and grey textures
-                until the next launch.
+                如果不开启此项，首次游玩时游戏会边玩边编译：可能出现卡顿、物体缺失或灰模，直到下次启动才会改善。
               </p>
               <p>
-                Leila comes with a list of the pipelines the game uses while it loads and while you play. With it, they are built before your
-                first session, so the first one plays like the second. The list holds names and settings only, no game files: the shaders come
-                from your own copy.
+                Leila 内置了游戏加载与游玩所需的管线清单。开启后会在首次启动前提前编译，让第一次游玩就非常流畅。清单仅包含名称和配置，不含任何游戏文件；着色器均来自你自己的游戏副本。
               </p>
-              <p className="muted">The first preload takes about 10 to 15 minutes longer, once. You can change this in Settings, Engine.</p>
+              <p className="muted">首次预加载会多花约 10~15 分钟（仅此一次）。之后可在“设置 → 引擎设置”中随时更改。</p>
               <div className="flex gap-2">
                 <button className="primary-button" onClick={() => void answerStarter(true)}>
-                  Yes, build them
+                  是的，提前编译
                 </button>
                 <button className="secondary-button" onClick={() => void answerStarter(false)}>
-                  No thanks
+                  暂不需要
                 </button>
               </div>
             </div>
